@@ -5,7 +5,7 @@ fred,brent,1173,9152,0
 fred,cpi,1,958,0
 fred,fed_funds,0,26469,0
 fred,gas,2059,5751,0
-fred,gasoline,6,1890,0
+fred,gasoline,6,1891,0
 fred,gdp,0,319,0
 fred,prime_rate,428,18190,0
 fred,unemployment,1,946,0
@@ -17,6 +17,6 @@ yahoo,dow,294,8806,16271
 yahoo,ftse,323,10857,14191
 yahoo,gas_futures,237,6609,18525
 yahoo,nasdaq,447,14088,10836
-yahoo,nikkei,883,15232,9256
+yahoo,nikkei,883,15231,9257
 yahoo,sp500,519,24852,0
 yahoo,wti_futures,239,6612,18520
