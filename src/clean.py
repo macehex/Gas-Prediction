@@ -33,6 +33,7 @@ def load_raw():
 
 
 def label_one_series(table):
+    """Parse one series and give each row a status: kept or the reason to drop it."""
     table = table.copy()
 
     text = table["value"].str.strip()
@@ -69,6 +70,7 @@ def label_one_series(table):
 
 
 def label_rows(raw):
+    """Apply label_one_series to each source/series group and join the results."""
     tables = []
 
     for key, table in raw.groupby(["source", "series"]):
