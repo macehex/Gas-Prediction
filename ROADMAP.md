@@ -17,9 +17,9 @@
 - [x] Largest price spikes
 
 ## 4. Model
-- [ ] "No change" baseline
-- [ ] Linear, random forest, gradient boosting
-- [ ] Walk-forward backtest
+- [x] "No change" baseline
+- [x] Linear, random forest, gradient boosting
+- [x] Walk-forward backtest
 
 ## Later
 - [ ] Report
