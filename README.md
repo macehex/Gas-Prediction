@@ -1,4 +1,5 @@
-# Gas price data cleaning and exploration
+# NATURAL GAS MARKET ANALYTICS AND PRICE FORECASTING
+## Gas price data cleaning and exploration
 
 What moves Henry Hub natural gas prices, and can that predict next month better than assuming no change?
 
