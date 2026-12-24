@@ -4,5 +4,3 @@ __pycache__/
 data/
 .env
 *.pyc
-docs/Báo cáo Bài tập lớn.pdf
-docs/KHDL_Reports.pdf

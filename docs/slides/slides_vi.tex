@@ -1,0 +1,583 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% ============================================================
+% Theme & Color Palette (Beamer Madrid — Deep Navy Scientific)
+% Modeled on SOICT oral presentation standards (Latin Modern)
+% ============================================================
+\usetheme{Madrid}
+\usefonttheme{default}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{appendixnumberbeamer}
+
+% Cohesive Deep Navy / Teal / Coral scientific palette
+\definecolor{NavyPrimary}{HTML}{1B365D}
+\definecolor{NavyDark}{HTML}{10233E}
+\definecolor{NavyLight}{HTML}{EBF0F7}
+\definecolor{TealAccent}{HTML}{008080}
+\definecolor{TealLight}{HTML}{E6F4F4}
+\definecolor{CoralAlert}{HTML}{C9302C}
+\definecolor{CoralLight}{HTML}{FDEDEC}
+\definecolor{AmberWarm}{HTML}{B36B00}
+\definecolor{AmberLight}{HTML}{FFF8E1}
+\definecolor{SlateGray}{HTML}{555E68}
+
+% Apply Deep Navy palette to Madrid theme
+\setbeamercolor{palette primary}{bg=NavyPrimary,fg=white}
+\setbeamercolor{palette secondary}{bg=NavyDark,fg=white}
+\setbeamercolor{palette tertiary}{bg=NavyPrimary,fg=white}
+\setbeamercolor{palette quaternary}{bg=NavyDark,fg=white}
+\setbeamercolor{structure}{fg=NavyPrimary}
+\setbeamercolor{title}{bg=NavyPrimary,fg=white}
+\setbeamercolor{frametitle}{bg=NavyPrimary,fg=white}
+\setbeamercolor{section in toc}{fg=NavyPrimary}
+\setbeamercolor{alerted text}{fg=CoralAlert}
+\setbeamercolor{example text}{fg=TealAccent}
+
+% Rounded shadowed blocks (classic SOICT Madrid polish)
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{bg=NavyPrimary,fg=white}
+\setbeamercolor{block body}{bg=NavyLight,fg=black}
+\setbeamercolor{block title alerted}{bg=CoralAlert,fg=white}
+\setbeamercolor{block body alerted}{bg=CoralLight,fg=black}
+\setbeamercolor{block title example}{bg=TealAccent,fg=white}
+\setbeamercolor{block body example}{bg=TealLight,fg=black}
+
+% Clean navigation & bullets
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[default]
+
+% Compact verdict pills for tables
+\newcommand{\pillgreen}[1]{\colorbox{TealLight}{\textcolor{TealAccent}{\textbf{#1}}}}
+\newcommand{\pillamber}[1]{\colorbox{AmberLight}{\textcolor{AmberWarm}{\textbf{#1}}}}
+\newcommand{\pillred}[1]{\colorbox{CoralLight}{\textcolor{CoralAlert}{\textbf{#1}}}}
+
+\tikzset{
+  errbox/.style={
+    rectangle, rounded corners=4pt, draw=#1, very thick,
+    fill=#1!10, text width=3.05cm, minimum height=2.55cm,
+    align=center, inner sep=5pt
+  }
+}
+
+% ============================================================
+% Metadata
+% ============================================================
+\title[Dự báo giá khí đốt Henry Hub --- IT4930]{Dự báo giá khí đốt tự nhiên Henry Hub\\theo chu kỳ tháng bằng học máy đa phương pháp}
+\subtitle{Đồ án môn học: Nhập môn Khoa học dữ liệu (IT4930)}
+\author[Nhóm 12 --- SoICT, HUST]{%
+  \textbf{Lê Ngọc Mai} (20236043) \and \textbf{Lê Hoàng Phương Linh} (20236037)\\
+  \textbf{Lê Hoàng Ánh Nguyệt} (20236050) \and \textbf{Hoàng Khánh Trình} (20236056)
+}
+\institute[SoICT, ĐHBK Hà Nội]{%
+  Trường Công nghệ Thông tin và Truyền thông (SoICT) --- Đại học Bách khoa Hà Nội\\[4pt]
+  Giảng viên hướng dẫn: \textbf{TS. Đàm Quang Tuấn}\\
+  \texttt{\small https://github.com/macehex/Gas-Prediction}
+}
+\date[12/2026]{Hà Nội, tháng 12 năm 2026}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ------------------------------------------------------------
+% SLIDE 1: Title Slide
+% ------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 2: Motivation — 4-Step End-to-End Pipeline (Native TikZ)
+% ------------------------------------------------------------
+\begin{frame}{Đặt vấn đề: Từ dữ liệu đa nguồn đến quyết định năng lượng}
+  \vspace{4pt}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=5.5mm,
+    stepbox/.style={
+      rectangle, rounded corners=4pt, draw=NavyPrimary, very thick,
+      fill=NavyLight, text width=3.05cm, minimum height=2.25cm,
+      align=center, inner sep=5pt
+    },
+    arr/.style={-{Stealth[length=3mm]}, very thick, NavyPrimary}
+  ]
+    \node[stepbox] (s1) {\textbf{\color{NavyPrimary}1. Thu thập mở}\\[4pt]\footnotesize 30 chuỗi từ 3 API\\không khóa (FRED,\\Yahoo, NOAA)};
+    \node[stepbox, right=of s1] (s2) {\textbf{\color{NavyPrimary}2. Kiểm toán PIT}\\[4pt]\footnotesize Gán nhãn 370.660\\dòng; dịch trễ\\+1m/+3m chống rò rỉ};
+    \node[stepbox, right=of s2] (s3) {\textbf{\color{NavyPrimary}3. Đa trường phái}\\[4pt]\footnotesize 41 đặc trưng nhân\\quả; 4 họ mô hình\\+ Online CQR};
+    \node[stepbox, right=of s3] (s4) {\textbf{\color{NavyPrimary}4. Quyết định}\\[4pt]\footnotesize Hợp đồng Trung bình\\tháng, rủi ro P10--P90\\\& mô phỏng What-If};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- (s4);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{10pt}
+  \begin{block}{Lỗ hổng của các nghiên cứu dự báo giá khí đốt thông thường}
+    \begin{itemize}
+      \item Nhiều mô hình học máy chia ngẫu nhiên tập dữ liệu, bỏ qua độ trễ công bố vĩ mô (\textit{look-ahead bias}) và chỉ đánh giá điểm trên giá giao ngay EOM.
+      \item Đồ án xây dựng quy trình \textbf{tái lập 100\%}, đối chứng trung thực với mốc \texttt{no\_change} lẫn hợp đồng tương lai NYMEX (\texttt{NG=F}) trên 179 tháng cuốn chiếu.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 3: 4 Core Challenges (Native Colored TikZ)
+% ------------------------------------------------------------
+\begin{frame}{Bốn thách thức khắc nghiệt của chuỗi giá Henry Hub}
+  \vspace{4pt}
+  \begin{center}
+  \begin{tikzpicture}[
+    node distance=5.5mm,
+    arr/.style={-{Stealth[length=3mm]}, very thick, CoralAlert}
+  ]
+    \node[errbox=AmberWarm] (e1) {\textbf{\color{AmberWarm}Đuôi siêu dày}\\[4pt]\footnotesize Độ nhọn dư lợi suất\\ngày đạt \textbf{454,67};\\cú sốc tới +319\%};
+    \node[errbox=orange!80!black, right=of e1] (e2) {\textbf{\color{orange!80!black}Cụm biến động}\\[4pt]\footnotesize ARCH-LM $p \approx 10^{-267}$;\\mùa rút kho rủi ro\\cao hơn +23,1\%};
+    \node[errbox=CoralAlert, right=of e2] (e3) {\textbf{\color{CoralAlert}Rò rỉ độ trễ PIT}\\[4pt]\footnotesize 4 tần suất (ngày/tuần\\tháng/quý) dễ lộ\\thông tin tương lai};
+    \node[errbox=CoralAlert!80!black, right=of e3] (e4) {\textbf{\color{CoralAlert!80!black}Hiệu quả thị trường}\\[4pt]\footnotesize Hợp đồng \texttt{NG=F}\\phản ánh sẵn kỳ vọng\\thời tiết \& tồn kho};
+    \draw[arr] (e1) -- (e2);
+    \draw[arr] (e2) -- (e3);
+    \draw[arr] (e3) -- (e4);
+  \end{tikzpicture}
+  \end{center}
+
+  \vspace{10pt}
+  \begin{alertblock}{Tại sao sai số trung bình toàn mẫu chưa đủ?}
+    Một mô hình có thể trông chính xác nhờ rò rỉ dữ liệu hoặc chỉ thắng ở giai đoạn bình ổn, nhưng sụp đổ khi gặp khủng hoảng năng lượng 2022 hay cú sốc rét đậm 2026.
+  \end{alertblock}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 4: Four Research Questions (2x2 Airy Grid)
+% ------------------------------------------------------------
+\begin{frame}{Bốn câu hỏi nghiên cứu định hướng toàn bộ đồ án}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \begin{block}{RQ1 --- Kiểm toán dữ liệu \& Rò rỉ PIT}
+      \small Dữ liệu đa nguồn tồn tại bất thường thực tế nào, và việc bỏ dịch trễ công bố PIT làm sai lệch MAE ngoài mẫu bao nhiêu USD/MMBtu?
+    \end{block}
+    \vspace{8pt}
+    \begin{block}{RQ3 --- So sánh đa trường phái}
+      \small Trong 4 trường phái (Thống kê, Tuyến tính, Cây/GBDT, Học sâu), phương pháp nào hiệu quả nhất trên \textbf{EOM Spot} và \textbf{Monthly Mean}?
+    \end{block}
+
+    \column{0.48\textwidth}
+    \begin{block}{RQ2 --- Cấu trúc kinh tế lượng}
+      \small Henry Hub có tính dừng, mùa vụ lợi suất hay mùa vụ biến động không, và biến nào gây \textbf{nhân quả Granger} sau hiệu chỉnh Holm?
+    \end{block}
+    \vspace{8pt}
+    \begin{block}{RQ4 --- Bất định CQR \& Giá trị kinh tế}
+      \small Hồi quy phân vị bảo giác trực tuyến (CQR) có khôi phục độ phủ \textbf{80\%} và giảm sai số dự toán mua sắm cho doanh nghiệp không?
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 5: System Architecture (Native Vector TikZ)
+% ------------------------------------------------------------
+\begin{frame}{Kiến trúc hệ thống bốn tầng và nguồn dữ liệu không khóa}
+  \vspace{2pt}
+  \begin{center}
+  \resizebox{0.97\textwidth}{!}{%
+  \begin{tikzpicture}[
+    >=Stealth, font=\small, node distance=6mm and 9mm,
+    io/.style={draw=NavyPrimary, very thick, ellipse, fill=NavyLight, align=center, inner sep=4pt, text width=2.2cm},
+    stage/.style={draw=NavyPrimary, very thick, rounded corners=4pt, fill=white, align=center, minimum height=1.55cm, text width=3.35cm, inner sep=5pt},
+    data/.style={draw=TealAccent, thick, dashed, rounded corners=3pt, fill=TealLight, align=center, inner sep=4pt, text width=2.9cm}
+  ]
+    \node[io] (input) {\textbf{3 API mở}\\370.660 dòng\\(SHA-256)};
+    \node[stage, right=of input] (s1) {\textbf{\color{NavyPrimary}1. Kiểm toán \& PIT}\\241.288 dòng giữ lại\\Dịch +1m / +3m};
+    \node[stage, right=of s1] (s2) {\textbf{\color{NavyPrimary}2. 41 đặc trưng}\\5 nhóm nhân quả\\249 tháng (2006--26)};
+    \node[stage, right=of s2] (s3) {\textbf{\color{NavyPrimary}3. Cuốn chiếu 179m}\\4 họ ML + CQR\\DM / PT / Holm};
+
+    \draw[->, very thick, NavyPrimary] (input) -- (s1);
+    \draw[->, very thick, NavyPrimary] (s1) -- (s2);
+    \draw[->, very thick, NavyPrimary] (s2) -- (s3);
+
+    \node[data, below=7mm of s1] (d1) {Đối chiếu 4 cặp nguồn\\($r = 0,945$--$0,99999$)};
+    \node[data, below=7mm of s2] (d2) {Kiểm thử \texttt{Pytest}\\44/44 ca chống rò rỉ};
+    \node[data, below=7mm of s3] (d3) {Streamlit 4 thẻ\\SHAP \& What-If};
+
+    \draw[->, thick, TealAccent] (s1) -- (d1);
+    \draw[->, thick, TealAccent] (s2) -- (d2);
+    \draw[->, thick, TealAccent] (s3) -- (d3);
+  \end{tikzpicture}%
+  }
+  \end{center}
+
+  \vspace{8pt}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \footnotesize\textbf{\color{NavyPrimary}FRED (18 chuỗi, 140.992 dòng):}\\
+    Henry Hub, WTI/Brent, khí EU, CPI, GDP, lãi suất, VIX.
+    \column{0.32\textwidth}
+    \footnotesize\textbf{\color{NavyPrimary}Yahoo Finance (9 chuỗi, 228.339):}\\
+    Futures \texttt{NG=F}, \texttt{CL=F}, \texttt{BZ=F}, S\&P 500, ETF năng lượng.
+    \column{0.32\textwidth}
+    \footnotesize\textbf{\color{NavyPrimary}NOAA NCEI (3 chuỗi, 1.329):}\\
+    Ngày độ sưởi ấm (\texttt{us\_hdd}), làm mát (\texttt{us\_cdd}), nhiệt độ.
+  \end{columns}
+
+  \vspace{5pt}
+  \centering\scriptsize\color{SlateGray}
+  \emph{Kiến trúc DAG 3 tầng một chiều, không cần \texttt{EIA\_API\_KEY}, tái lập hoàn toàn với \texttt{SEED = 42}.}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 6: Data Audit & Controls (Table with Verdict Pills)
+% ------------------------------------------------------------
+\begin{frame}{RQ1: Kiểm toán dữ liệu tường minh và kiểm soát rò rỉ}
+  \vspace{2pt}
+  \centering
+  \renewcommand{\arraystretch}{1.26}
+  \resizebox{\textwidth}{!}{%
+  \footnotesize
+  \begin{tabular}{@{}l l l c@{}}
+    \toprule
+    \textbf{Hạng mục kiểm toán} & \textbf{Phát hiện thực tế trên 370.660 dòng thô} & \textbf{Giải pháp kỹ thuật áp dụng} & \textbf{Trạng thái} \\
+    \midrule
+    Phân loại không xóa ngầm & 241.288 giữ (65,1\%); 118.573 ngoài phạm vi; 10.799 lễ & Ghi vết tường minh vào \texttt{cleaning\_log.csv} & \pillgreen{100\% rõ} \\
+    Ngoại lai vật lý thực & Dầu WTI âm \textbf{-36,98 USD} (04/2020); 219 ngày sốc & Bảo toàn nguyên vẹn; giảm chấn bằng Huber & \pillgreen{Bảo toàn} \\
+    Lỗ hổng 41 ngày (03/2004) & FRED \texttt{DHHNGSP} đứt quãng 25/02--06/04/2004 & Nối 1 tháng tiền mẫu bằng \texttt{NG=F} cùng ngày & \pillamber{Không nội suy} \\
+    Đối chiếu chéo 4 cặp & \texttt{gas/NG=F} $r=0,945$; \texttt{wti} $0,9995$; \texttt{vix} $0,99999$ & Khẳng định nhất quán nguồn độc lập & \pillgreen{Khớp cao} \\
+    Căn chỉnh độ trễ PIT & Vĩ mô, thời tiết, khí EU công bố chậm +1m; GDP +3m & Dịch trễ PIT + kiểm thử nhiễu hóa tương lai & \pillgreen{0 rò rỉ} \\
+    \bottomrule
+  \end{tabular}%
+  }
+
+  \vspace{10pt}
+  \begin{exampleblock}{Bằng chứng kiểm chứng chống rò rỉ (RQ1)}
+    Chạy song song bản chưa dịch trễ (\texttt{monthly\_leaky.csv}) chứng minh việc bỏ dịch trễ PIT tạo ra mức cải thiện ảo \textbf{\color{CoralAlert}+0,018 USD/MMBtu} trên MAE và \textbf{0,038 USD} trên RMSE.
+  \end{exampleblock}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 7: EDA 1 — 29-Year Price History & Shocks
+% ------------------------------------------------------------
+\begin{frame}{RQ2 (Phần 1): Lịch sử giá 29 năm và các cú sốc cực đoan}
+  \begin{columns}[c]
+    \column{0.64\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/02_prices.png}
+    \column{0.34\textwidth}
+      \begin{block}{\small Bốn kỷ nguyên cấu trúc}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{2000--2008:} khan hiếm tiền đá phiến (Katrina 14,84 USD).
+          \item \textbf{2009--2019:} kỷ nguyên đá phiến, ổn định quanh 2--4 USD.
+          \item \textbf{2020:} COVID-19, WTI âm -36,98 USD.
+          \item \textbf{2021--2026:} LNG toàn cầu \& biến động cực mạnh.
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{\small Đỉnh lịch sử gần nhất}
+        \footnotesize
+        Uri 02/2021 (\textbf{23,86 USD}), Arctic 01/2024 (\textbf{+319\%}), Freeze 01/2026 (\textbf{\color{CoralAlert}30,72 USD}).
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 8: EDA 2 — Seasonality Paradox & Granger Causality
+% ------------------------------------------------------------
+\begin{frame}{RQ2 (Phần 2): Nghịch lý mùa vụ và nhân quả Granger}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/05_seasonality.png}
+    \column{0.40\textwidth}
+      \begin{exampleblock}{\small Nghịch lý mùa vụ}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Lợi suất theo tháng:} mùa vụ \emph{yếu} (Kruskal--Wallis $p=0,084$).
+          \item \textbf{Biến động theo tháng:} \textbf{rất mạnh} ($p=5,89\times 10^{-6}$); mùa rút kho cao hơn \textbf{\color{CoralAlert}+23,1\%} (4,74\% vs.\ 3,85\%).
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{4pt}
+      \begin{block}{\small Tính dừng, Granger \& VIF}
+        \footnotesize
+        \begin{itemize}
+          \item Lợi suất log dừng rõ rệt (ADF $<0,001$, KPSS $0,100$).
+          \item \textbf{\texttt{futures\_basis}} dẫn trước áp đảo ($r=+0,43$, $p_{\text{Holm}}=4,75\times 10^{-13}$, VIF $=1,13$).
+          \item Dầu WTI/Brent cộng tuyến cao (VIF $\approx 6$) $\Rightarrow$ cần phạt $L_1/L_2$.
+        \end{itemize}
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 9: Methodology — Dual Targets, 4 Paradigms & Inference
+% ------------------------------------------------------------
+\begin{frame}{Phương pháp luận: Biến mục tiêu kép, 4 trường phái và CQR}
+  \begin{block}{Chuẩn hóa lợi suất logarit \& Tín hiệu đường cong kỳ hạn}
+    \vspace{-4pt}
+    \begin{columns}[T]
+      \column{0.48\textwidth}
+      {\small\[
+        y_{t+1} = \ln\!\left(\frac{P_{t+1}}{P_t}\right), \;\; \hat{P}_{t+1} = P_t\,e^{\operatorname{clip}(\hat{y}_{t+1},-0.75,0.75)}
+      \]}
+      \centering\scriptsize Áp dụng song song cho \textbf{EOM Spot} và \textbf{Monthly Mean}.
+      \column{0.48\textwidth}
+      {\small\[
+        \text{basis}_t = \ln\!\left(\frac{F_t^{\text{NG=F}}}{P_t^{\text{EOM}}}\right), \;\; \mathcal{C}_t = [\hat{q}_{0.10} - Q_t,\; \hat{q}_{0.90} + Q_t]
+      \]}
+      \centering\scriptsize Chênh lệch kỳ hạn nhân quả \& hiệu chuẩn Online CQR ($W=48$).
+    \end{columns}
+  \end{block}
+
+  \vspace{6pt}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \begin{block}{\small 1. Thống kê \& Tuyến tính}
+      \footnotesize \texttt{SARIMAX(1,0,0)}, \texttt{GARCH(1,1)-t}, \texttt{EWMA}; \texttt{ElasticNet}, \texttt{Huber}, \texttt{Ridge} trên 41 đặc trưng.
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{\small 2. GBDT \& NumPy GRU}
+      \footnotesize \texttt{RF}, \texttt{LightGBM}, \texttt{XGBoost} (cây nông, Huber); \texttt{GRU} thuần \texttt{NumPy} kiểm chứng BPTT \textbf{$1,40\times 10^{-9}$}.
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{block}{\small 3. Suy luận 179 tháng}
+      \footnotesize Cuốn chiếu mở rộng (2012--2026); kiểm định \textbf{DM-HAC-HLN}, \textbf{Block Bootstrap 6m}, \textbf{PT} \& \textbf{Holm}.
+    \end{block}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 10: RQ3 Part 1 — Main 179-Month EOM Results
+% ------------------------------------------------------------
+\begin{frame}{RQ3 (Phần 1): Kết quả 179 tháng trên giá giao ngay EOM}
+  \begin{columns}[c]
+    \column{0.58\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/10_model_forest_plot.png}
+    \column{0.40\textwidth}
+      \begin{block}{\small Kết quả nổi bật (vs.\ \texttt{no\_change} 0,4603)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{\texttt{ElasticNet}:} MAE tốt nhất nhóm ML (\textbf{0,4351 USD}, +5,5\%), hướng 59,1\% ($p=0,007$).
+          \item \textbf{\texttt{Huber}:} \textbf{\color{TealAccent}RMSE thấp nhất toàn bảng} (\textbf{0,6925} vs.\ 0,7591, -8,8\%, vượt cả \texttt{NG=F} 0,6980).
+          \item \textbf{\texttt{XGBoost}:} định hướng \textbf{60,2\%} ($p=0,0029$).
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{\small Kết quả âm tính trung thực}
+        \footnotesize
+        \texttt{NG=F} dẫn đầu MAE (\textbf{0,4233}) xác nhận hiệu quả thị trường; \texttt{GRU} mặc định (0,4654) chịu giới hạn mẫu nhỏ ($N=249$).
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 11: RQ3 Part 2 — Feature Ablation & TreeSHAP
+% ------------------------------------------------------------
+\begin{frame}{RQ3 (Phần 2): Loại trừ 7 nhóm đặc trưng và giải thích TreeSHAP}
+  \begin{columns}[c]
+    \column{0.49\textwidth}
+      \includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/11_feature_ablation.png}
+    \column{0.49\textwidth}
+      \includegraphics[width=\textwidth,height=0.65\textheight,keepaspectratio]{figures/14_shap_explainability.png}
+  \end{columns}
+  \vspace{6pt}
+  \begin{exampleblock}{Nhất quán tuyệt đối giữa Ablation, Granger và TreeSHAP}
+    \footnotesize
+    Không có \texttt{futures}, hầu hết mô hình đều kém \texttt{no\_change}; thêm \texttt{futures} giảm ngay 6,6\%--8,2\% MAE. \textbf{\texttt{futures\_basis}} đứng \#1 SHAP (0,0275, gấp $2,25\times$ \texttt{oil\_gas\_log\_ratio}); phạt $L_1$ của \texttt{ElasticNet} lọc $\approx 30$ biến nhiễu.
+  \end{exampleblock}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 12: RQ4 Part 1 — Online CQR & Volatility Forecasting
+% ------------------------------------------------------------
+\begin{frame}{RQ4 (Phần 1): Hiệu chuẩn bất định Online CQR và độ biến động}
+  \begin{columns}[c]
+    \column{0.63\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/12_forecast_and_intervals.png}
+    \column{0.35\textwidth}
+      \begin{exampleblock}{\small Online CQR (Mục tiêu 80\%)}
+        \footnotesize
+        \begin{itemize}
+          \item LGBM thô chỉ phủ \textbf{66,5\%} (quá tự tin do mẫu nhỏ).
+          \item Gaussian RW phủ \textbf{74,3\%}.
+          \item \textbf{Online CQR} khôi phục lên \textbf{\color{TealAccent}78,8\%} với Pinball thấp nhất \textbf{0,1494}.
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{4pt}
+      \begin{block}{\small Dự báo độ biến động}
+        \footnotesize
+        \textbf{EWMA} giảm \textbf{-18,5\%} MAE (12,23\% vs.\ 14,99\%, DM $p=0,070$); \textbf{GARCH(1,1)-t} giảm \textbf{-14,6\%}.
+      \end{block}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 13: Deep Dive 1 — 15-Year Heatmap & Crisis Autopsy
+% ------------------------------------------------------------
+\begin{frame}{Phân tích sâu 1: Bản đồ nhiệt 15 năm và giải phẫu cú sốc}
+  \begin{columns}[c]
+    \column{0.60\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/17_yearly_mae_heatmap.png}
+    \column{0.38\textwidth}
+      \begin{block}{\small Sức bền theo năm \& chế độ}
+        \footnotesize
+        \begin{itemize}
+          \item ML thắng \texttt{no\_change} ở \textbf{10/15 năm}.
+          \item \textbf{Khủng hoảng 2022:} Huber đạt \textbf{1,577} (vượt cả \texttt{NG=F} 1,621 và NC 1,710).
+          \item \textbf{Top-5\% tháng cú sốc:} Huber giảm \textbf{\color{TealAccent}-25,0\%} (1,532 vs.\ 2,042; vượt \texttt{NG=F} 1,603).
+        \end{itemize}
+      \end{block}
+      \vspace{4pt}
+      \begin{alertblock}{\small Top-10 sai số lớn nhất}
+        \footnotesize
+        \textbf{02/2026:} \texttt{basis = -50\%} giúp ElasticNet cứu \textbf{\color{CoralAlert}+2,531 USD/MMBtu} chỉ trong 1 tháng! Tháng 2 Huber giảm \textbf{-44,4\%} MAE.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 14: Deep Dive 2 — Monthly Mean Breakthrough & PIT Leakage
+% ------------------------------------------------------------
+\begin{frame}{Phân tích sâu 2: Đột phá hợp đồng Trung bình tháng \& Rò rỉ PIT}
+  \begin{columns}[c]
+    \column{0.56\textwidth}
+      \includegraphics[width=\textwidth,height=0.77\textheight,keepaspectratio]{figures/15_sensitivity_and_benchmark.png}
+    \column{0.42\textwidth}
+      \begin{exampleblock}{\small Đột phá trên Monthly Mean (Doanh nghiệp)}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Huber MAE:} $0,4033 \to \mathbf{0,2932}$ USD (\textbf{\color{TealAccent}-27,3\%}).
+          \item \textbf{RMSE:} giảm \textbf{-25,8\%} (0,5263 vs.\ 0,7095).
+          \item \textbf{Kiểm định DM:} $p = 7,89\times 10^{-5}$; \textbf{vượt cả \texttt{NG=F}} (+0,0221 USD); định hướng \textbf{75,4\%}.
+        \end{itemize}
+      \end{exampleblock}
+      \vspace{4pt}
+      \begin{alertblock}{\small Rò rỉ PIT \& Chuẩn hiệu năng}
+        \footnotesize
+        Bỏ dịch trễ PIT tạo ảo giác \textbf{\color{CoralAlert}+0,018 USD}; suy luận \textbf{$<1,5$ ms} (Linear/LGBM/GRU), dung lượng $<55$ KB.
+      \end{alertblock}
+  \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 15: Economic Simulation, QA 44/44 & Live What-If
+% ------------------------------------------------------------
+\begin{frame}{RQ4 (Phần 2): Mô phỏng kinh tế, QA 44/44 và kịch bản What-If}
+  \begin{columns}[c]
+    \column{0.53\textwidth}
+      \includegraphics[width=\textwidth,height=0.63\textheight,keepaspectratio]{figures/22_economic_and_qa.png}
+    \column{0.45\textwidth}
+      \includegraphics[width=\textwidth,height=0.63\textheight,keepaspectratio]{figures/16_whatif_case_study.png}
+  \end{columns}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \column{0.51\textwidth}
+      \begin{exampleblock}{\small Giá trị kinh tế \& Kiểm thử QA}
+        \scriptsize
+        Quy mô 1 triệu MMBtu/tháng: \texttt{Huber} giảm tích lũy \textbf{19,71 triệu USD} sai số dự toán (1,32 triệu/năm). \textbf{44/44 ca \texttt{pytest} đạt} + BPTT $<1,4\times 10^{-9}$.
+      \end{exampleblock}
+    \column{0.47\textwidth}
+      \begin{block}{\small Dự báo 12/2026 \& Streamlit 4 thẻ}
+        \scriptsize
+        Spot 3,10 $\to$ Huber \textbf{3,20 USD}, CQR \textbf{[2,13; 4,23]}, GARCH 20,6\%. Kịch bản What-If phản ứng nhất quán (-20,3\% / +21,5\% / -4,6\%).
+      \end{block}
+    \end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+% SLIDE 16: Conclusion & Thank You (SOICT Style)
+% ------------------------------------------------------------
+\begin{frame}{Kết luận: Khuyến nghị triển khai và hướng phát triển}
+  \begin{columns}[c]
+    \column{0.60\textwidth}
+    \begin{block}{Ba kết luận cốt lõi \& Lộ trình 3 cấp độ}
+      \footnotesize
+      \begin{enumerate}
+        \item \pillgreen{Cấp 1 (ROI cao)} \textbf{Hợp đồng Trung bình tháng:} triển khai \texttt{Huber (gas\_futures)} + CQR (-27,3\% MAE, hướng 75,4\%, tiết giảm 1,32M\$/năm).
+        \item \pillgreen{Cấp 2 (Rủi ro)} \textbf{Quản trị bất định:} dùng Online CQR (độ phủ 78,8\%) + \texttt{EWMA}/\texttt{GARCH} (-18,5\% MAE vol) \& Thẻ What-If.
+        \item \pillamber{Cấp 3 (EOM)} \textbf{Giao ngay \& Đảo chiều:} kết hợp \texttt{ElasticNet} ($\alpha=0,025$) với \texttt{NG=F}; mạnh nhất khi \texttt{basis} âm sâu (-25\% cú sốc).
+      \end{enumerate}
+    \end{block}
+    \vspace{4pt}
+    \begin{exampleblock}{\small Hướng mở rộng tiếp theo}
+      \scriptsize CQR phân tầng theo mùa (nâng độ phủ tháng 1--2 từ 60--67\% lên 80\%); dữ liệu thực thời \texttt{ALFRED} vintage, tồn kho ngầm EIA \& dòng chảy LNG.
+    \end{exampleblock}
+
+    \column{0.37\textwidth}
+    \centering
+    {\Large\textbf{\color{NavyPrimary}Trân trọng cảm ơn!}}\\[6pt]
+    {\normalsize\color{TealAccent}\textbf{Kính mời Q\&A}}\\[12pt]
+    \scriptsize
+    \textbf{Nhóm 12 --- IT4930 (SoICT, HUST)}\\[3pt]
+    Lê Ngọc Mai (20236043)\\
+    Lê Hoàng Phương Linh (20236037)\\
+    Lê Hoàng Ánh Nguyệt (20236050)\\
+    Hoàng Khánh Trình (20236056)\\[8pt]
+    \textbf{Kho mã nguồn tái lập:}\\
+    \texttt{github.com/macehex/Gas-Prediction}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES (Excluded from main slide count via \appendix)
+% ============================================================
+\appendix
+
+% ------------------------------------------------------------
+% BACKUP B1: Full 11-Model EOM & Monthly Mean Leaderboard
+% ------------------------------------------------------------
+\begin{frame}{Phụ lục B1: Bảng đầy đủ 11 cấu hình (EOM) và Monthly Mean}
+  \centering
+  \renewcommand{\arraystretch}{1.12}
+  \scriptsize
+  \begin{tabular}{@{}l l r r r c r r@{}}
+    \toprule
+    \textbf{Mô hình} & \textbf{Trường phái} & \textbf{MAE} & \textbf{RMSE} & \textbf{Hướng} & \textbf{Gain MAE \& 95\% CI} & \textbf{DM $p$} & \textbf{PT $p$} \\
+    \midrule
+    \rowcolor{AmberLight} \texttt{market\_futures} & Mốc \texttt{NG=F} & \textbf{0,4233} & 0,6980 & 58,0\% & +0,0371 [0,004; 0,077] & 0,047 & 0,014 \\
+    \rowcolor{TealLight} \texttt{elastic\_net} & Tuyến tính & \textbf{0,4351} & 0,7047 & 59,1\% & +0,0253 [-0,004; 0,062] & 0,131 & 0,007 \\
+    \texttt{ensemble\_top3} & Kết hợp & 0,4372 & 0,6966 & 58,0\% & +0,0231 [-0,003; 0,056] & 0,128 & 0,016 \\
+    \rowcolor{TealLight} \texttt{huber\_linear} & Tuyến tính & 0,4431 & \textbf{0,6925} & 55,1\% & +0,0173 [-0,020; 0,063] & 0,411 & 0,088 \\
+    \texttt{ridge\_l2} & Tuyến tính & 0,4445 & 0,6949 & 55,1\% & +0,0158 [-0,017; 0,054] & 0,379 & 0,088 \\
+    \texttt{sarimax\_100} & Thống kê & 0,4468 & 0,7047 & 56,3\% & +0,0135 [-0,021; 0,059] & 0,512 & 0,043 \\
+    \texttt{random\_forest} & Cây/GBDT & 0,4471 & 0,7160 & 58,0\% & +0,0132 [-0,007; 0,033] & 0,196 & 0,016 \\
+    \texttt{xgboost\_huber} & Cây/GBDT & 0,4483 & 0,7393 & \textbf{60,2\%} & +0,0120 [-0,001; 0,024] & 0,054 & \textbf{0,003} \\
+    \texttt{lightgbm\_huber} & Cây/GBDT & 0,4534 & 0,7414 & 58,0\% & +0,0070 [-0,008; 0,020] & 0,335 & 0,017 \\
+    \texttt{no\_change} & Mốc cơ sở & 0,4603 & 0,7591 & --- & 0,0000 (chuẩn đối chiếu) & 1,000 & --- \\
+    \texttt{numpy\_gru} & Học sâu & 0,4654 & 0,7294 & 53,4\% & -0,0051 [-0,037; 0,023] & 0,737 & 0,183 \\
+    \midrule
+    \rowcolor{TealLight} \textbf{Monthly Mean (\texttt{Huber})} & \textbf{Doanh nghiệp} & \textbf{0,2932} & \textbf{0,5263} & \textbf{75,4\%} & \textbf{+0,1101 [0,062; 0,171]} & \textbf{$7,9\times 10^{-5}$} & \textbf{$4,5\times 10^{-12}$} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ------------------------------------------------------------
+% BACKUP B2: Hyperparameter, Window & GRU Sequence Sweeps
+% ------------------------------------------------------------
+\begin{frame}{Phụ lục B2: Khảo sát siêu tham số, cửa sổ và hội tụ GRU}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.55\textheight,keepaspectratio]{figures/18_hyperparam_and_gru.png}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \begin{block}{\small ElasticNet $\alpha$}
+      \scriptsize Tối ưu tại $\alpha=0,025$ (7,4 biến): \textbf{MAE 0,4298}, RMSE 0,6977.
+    \end{block}
+    \column{0.32\textwidth}
+    \begin{exampleblock}{\small Expanding vs.\ Rolling}
+      \scriptsize Cửa sổ mở rộng thắng trượt 10/7/5 năm (5 năm tệ hơn rõ rệt, $p=0,0115$).
+    \end{exampleblock}
+    \column{0.32\textwidth}
+    \begin{alertblock}{\small GRU \texttt{seq\_len}}
+      \scriptsize \texttt{seq\_len = 9} đảo chiều thắng \texttt{no\_change} (\textbf{MAE 0,4497}, RMSE 0,7199).
+    \end{alertblock}
+  \end{columns}
+\end{frame}
+
+\end{document}

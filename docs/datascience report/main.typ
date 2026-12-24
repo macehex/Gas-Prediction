@@ -19,9 +19,9 @@
   students-label: "Students:",
   students: (
     "Le Ngoc Mai – 20236043",
-    "Le Hoang Phuong Linh – 2023xxxx",
-    "Le Hoang Anh Nguyet – 2023xxxx",
-    "Hoang Khanh Trinh – 2023xxxx",
+    "Le Hoang Phuong Linh – 20236037",
+    "Le Hoang Anh Nguyet – 20236050",
+    "Hoang Khanh Trinh – 20236056",
   ),
   location-date: "HANOI, 12/2026",
 )
@@ -57,18 +57,13 @@ Finally, we appreciate the disciplined collaboration and peer code reviews among
 
 #front-heading("Abstract")
 
-#[
-#set text(size: 10.8pt)
-#set par(leading: 0.72em, spacing: 0.9em)
+The Henry Hub natural gas spot price in Louisiana serves as the core pricing benchmark for North American power generation, LNG exports, and energy inflation, yet remains notoriously difficult to forecast due to extreme heavy tails (daily return excess kurtosis of 454.67), intense volatility clustering (ARCH-LM $p = 1.95 times 10^(-267)$), and recurring weather or geopolitical shocks.
 
-The Henry Hub natural gas spot price in Louisiana serves as the primary pricing benchmark for North American power generation, industrial feedstock, liquefied natural gas (LNG) exports, and global energy inflation. Yet forecasting Henry Hub prices remains notoriously challenging due to extreme heavy tails (daily percentage return excess kurtosis of 454.67), intense volatility clustering (ARCH-LM test $p = 1.95 times 10^(-267)$), seasonal storage regimes, and recurring weather or geopolitical shocks.
+This project builds a 100% reproducible, keyless data science system integrating *370,660 raw records* across *30 time series* from three official public APIs (FRED, Yahoo Finance, and NOAA NCEI; 1928–2026). Every raw row is explicitly audited without silent deletions (preserving negative WTI at -\$36.98/bbl in April 2020 and bridging a 41-day March 2004 FRED outage via `NG=F`), while strict point-in-time (PIT) publication lag shifts (+1 month for macro, weather, and European gas; +3 months for GDP) eliminate look-ahead leakage across all 41 engineered causal features.
 
-This project builds a 100% reproducible, keyless end-to-end data science system integrating *370,660 raw records* across *30 time series* from three official live application programming interfaces (FRED, Yahoo Finance, and NOAA NCEI; 1928–2026) spanning four native frequencies (daily, weekly, monthly, and quarterly). At the cleaning layer, every raw observation is explicitly audited without silent deletion; real physical shocks such as negative WTI crude oil (-\$36.98/bbl on April 20, 2020) and the all-time Henry Hub daily peak in January 2026 (\$30.72/MMBtu) are preserved intact; and a 41-day FRED outage in March 2004 is documented and bridged transparently. Crucially, strict point-in-time (PIT) publication lag shifts (+1 month for macroeconomic, weather, and European gas series; +3 months for GDP) eliminate look-ahead leakage across all 41 engineered causal features.
+Across a *179-month expanding walk-forward evaluation* (2012–2026), we benchmark four modeling paradigms — statistical econometrics (`SARIMAX`, `GARCH(1,1)-t`), regularized robust linear models (`ElasticNet`, `Huber`, `Ridge`), tree ensembles (`Random Forest`, `LightGBM`, `XGBoost`), and sequence deep learning (a pure-`NumPy` `GRU` with analytic BPTT verified to $1.40 times 10^(-9)$) — alongside online conformalized quantile regression (CQR) against `no_change` and NYMEX futures (`NG=F`).
 
-Across a 179-month expanding-window walk-forward evaluation (January 2012–November 2026), we benchmark four distinct modeling paradigms — statistical econometrics (`SARIMAX(1,0,0)`, `GARCH(1,1)-t`), regularized robust linear models (`ElasticNet`, `Huber`, `Ridge`), tree ensembles (`Random Forest`, `LightGBM`, `XGBoost`), and sequence deep learning (a pure-`NumPy` `GRU` with analytic BPTT verified against numerical finite differences to a maximum relative error of $1.40 times 10^(-9)$) — alongside online conformalized quantile regression (CQR). All models are evaluated against two baselines (`no_change` and NYMEX futures `NG=F`) using Newey–West HAC Diebold–Mariano tests with Harvey–Leybourne–Newbold small-sample correction, 6-month moving block bootstrap confidence intervals ($B = 10,000$), Pesaran–Timmermann directional tests, and Holm–Bonferroni multiple-testing control.
-
-Five empirical findings stand out: (1) the spot–futures log basis (`futures_basis`) is the single dominant causal predictor ($r = +0.43$, Holm-adjusted Granger $p_("Holm") = 4.75 times 10^(-13)$); (2) on end-of-month (EOM) spot prices, regularized linear models beat `no_change` on both MAE and RMSE (`ElasticNet` \$0.435 vs. \$0.460/MMBtu; `Huber` achieves the lowest RMSE of any method at \$0.692 vs. \$0.759/MMBtu, -8.8%; `XGBoost` reaches 60.23% directional accuracy, $p = 0.0029$), while `NG=F` (\$0.423/MMBtu) confirms semi-strong market efficiency; (3) on the enterprise monthly-mean settlement target, `Huber` cuts MAE by 27.3% (\$0.293 vs. \$0.403/MMBtu, DM $p = 7.89 times 10^(-5)$, directional accuracy 75.42%), outperforming futures and saving \$19.71 million in cumulative budget forecast error for a 1 million MMBtu/month utility; (4) online CQR restores 80% interval coverage from 66.5% (uncalibrated `LightGBM`) to 78.8% with the lowest Pinball loss (0.1494); and (5) an unshifted ablation proves that omitting PIT lags creates a phantom +\$0.018/MMBtu accuracy gain. The entire system ships with a 4-tab interactive `Streamlit` dashboard and passes 44/44 automated `Pytest` verification tests.
-]
+Four key findings emerge: (1) `futures_basis` is the single dominant causal predictor ($r = +0.43$, Granger $p_("Holm") = 4.75 times 10^(-13)$); (2) on EOM spot prices, `ElasticNet` (MAE \$0.435 vs. \$0.460), `Huber` (lowest RMSE \$0.692, -8.8%), and `XGBoost` (60.2% directional, $p = 0.0029$) beat `no_change`, while `NG=F` (\$0.423) confirms market efficiency; (3) on the enterprise monthly-mean target, `Huber` cuts MAE by 27.3% (\$0.293 vs. \$0.403, DM $p = 7.89 times 10^(-5)$, 75.4% directional), beating `NG=F` and saving \$19.71M in cumulative budget error; and (4) online CQR achieves 78.8% coverage (Pinball 0.1494), while omitting PIT lags creates a phantom +\$0.018/MMBtu gain. The system includes a 4-tab `Streamlit` app and passes 44/44 `Pytest` checks.
 
 #front-heading("Table of contents")
 #outline(title: none, depth: 3, indent: 1.4em)
@@ -201,10 +196,10 @@ This project delivers four integrated scientific and software engineering contri
     columns: (23%, 12%, 44%, 21%),
     align: (left, center, left, left),
     [*Member*], [*Student ID*], [*Primary responsibilities*], [*Key deliverables*],
-    [Le Hoang Anh Nguyet], [2023xxxx], [Keyless API integration (FRED, Yahoo Finance, NOAA NCEI), `SHA-256` manifest generation, cross-source validation; Chapters 1–2], [`src/collect.py`, `data/raw/manifest.json`],
+    [Le Hoang Anh Nguyet], [20236050], [Keyless API integration (FRED, Yahoo Finance, NOAA NCEI), `SHA-256` manifest generation, cross-source validation; Chapters 1–2], [`src/collect.py`, `data/raw/manifest.json`],
     [Le Ngoc Mai], [20236043], [Row-level auditing rules, PIT lag shifting, 2004 outage handling, econometric EDA tests, `Pytest` quality suite; Chapters 4 & 6], [`src/clean.py`, `src/eda.py`, `tests/`],
-    [Hoang Khanh Trinh], [2023xxxx], [41 causal features, 4-paradigm modeling, pure-`NumPy` GRU (BPTT), CQR, SHAP, DM/PT/Holm tests, deep sensitivity sweeps; Chapters 3 & 5], [`src/features.py`, `src/gru_numpy.py`, `src/model.py`, `src/deep_analysis.py`],
-    [Le Hoang Phuong Linh], [2023xxxx], [Vector `SVG` plotting theme, 4-tab `Streamlit` dashboard + *What-If* simulator, economic simulation, bilingual `Typst` reports], [`src/plot_style.py`, `app.py`, `src/extra_figures.py`, `main.typ`, `main_vi.typ`],
+    [Hoang Khanh Trinh], [20236056], [41 causal features, 4-paradigm modeling, pure-`NumPy` GRU (BPTT), CQR, SHAP, DM/PT/Holm tests, deep sensitivity sweeps; Chapters 3 & 5], [`src/features.py`, `src/gru_numpy.py`, `src/model.py`, `src/deep_analysis.py`],
+    [Le Hoang Phuong Linh], [20236037], [Vector `SVG` plotting theme, 4-tab `Streamlit` dashboard + *What-If* simulator, economic simulation, bilingual `Typst` reports], [`src/plot_style.py`, `app.py`, `src/extra_figures.py`, `main.typ`, `main_vi.typ`],
   ),
 ) <tbl-work>
 

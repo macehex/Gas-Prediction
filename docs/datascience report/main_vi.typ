@@ -19,9 +19,9 @@
   students-label: "Sinh viên thực hiện:",
   students: (
     "Lê Ngọc Mai – 20236043",
-    "Lê Hoàng Phương Linh – 2023xxxx",
-    "Lê Hoàng Ánh Nguyệt – 2023xxxx",
-    "Hoàng Khánh Trình – 2023xxxx",
+    "Lê Hoàng Phương Linh – 20236037",
+    "Lê Hoàng Ánh Nguyệt – 20236050",
+    "Hoàng Khánh Trình – 20236056",
   ),
   location-date: "HÀ NỘI, 12/2026",
 )
@@ -57,18 +57,13 @@ Cuối cùng, nhóm trân trọng sự phối hợp nghiêm túc, tinh thần ph
 
 #front-heading("Tóm tắt nội dung đồ án")
 
-#[
-#set text(size: 10.8pt)
-#set par(leading: 0.72em, spacing: 0.9em)
+Giá giao ngay khí đốt tự nhiên chuẩn Hoa Kỳ tại trung tâm Henry Hub (Louisiana) giữ vai trò tham chiếu cốt lõi cho thị trường điện năng, xuất khẩu LNG và lạm phát năng lượng, nhưng đặc biệt khó dự báo do đuôi phân phối cực dày (độ nhọn dư lợi suất ngày đạt 454,67), cụm biến động mạnh (ARCH-LM $p = 1,95 times 10^(-267)$) và các cú sốc thời tiết – địa chính trị lặp lại.
 
-Giá giao ngay khí đốt tự nhiên chuẩn Hoa Kỳ tại trung tâm giao nhận Henry Hub (Louisiana) giữ vai trò tham chiếu cốt lõi cho thị trường điện năng, sản xuất công nghiệp, xuất khẩu khí tự nhiên hóa lỏng (LNG) và lạm phát năng lượng toàn cầu. Tuy nhiên, chuỗi giá này đặc biệt khó dự báo do sở hữu đuôi phân phối cực dày (độ nhọn dư của lợi suất phần trăm ngày đạt 454,67), hiện tượng cụm biến động mạnh (kiểm định ARCH-LM đạt $p = 1,95 times 10^(-267)$), cấu trúc mùa vụ theo chu kỳ bơm – rút kho và sự xuất hiện lặp lại của các cú sốc thời tiết cực đoan hay địa chính trị.
+Đồ án xây dựng hệ thống khoa học dữ liệu tái lập 100%, tích hợp *370.660 bản ghi thô* thuộc *30 chuỗi dữ liệu* từ ba nguồn API công khai không khóa (FRED, Yahoo Finance, NOAA NCEI; 1928–2026). Toàn bộ dòng thô được kiểm toán tường minh không xóa ngầm (bảo toàn dầu WTI âm -36,98 USD/thùng năm 2020, nối lỗ hổng 41 ngày tháng 03/2004 bằng `NG=F`), đồng thời áp dụng dịch trễ thời điểm công bố (PIT) nghiêm ngặt (+1 tháng cho vĩ mô/thời tiết/khí EU; +3 tháng cho GDP) nhằm triệt tiêu rò rỉ tương lai trên 41 đặc trưng nhân quả.
 
-Đồ án xây dựng một hệ thống khoa học dữ liệu hoàn chỉnh, tự động và có khả năng tái lập 100%, tích hợp *370.660 bản ghi thô* thuộc *30 chuỗi dữ liệu* từ ba nguồn giao diện lập trình ứng dụng (API) công khai không yêu cầu khóa truy cập (FRED, Yahoo Finance và NOAA NCEI; giai đoạn 1928–2026) trên bốn tần suất thời gian (ngày, tuần, tháng và quý). Ở tầng làm sạch, mọi dòng dữ liệu đều được gán nhãn kiểm toán tường minh mà không xóa ngầm; các biến cố thực tế như giá dầu thô WTI âm (-36,98 USD/thùng ngày 20/04/2020) và đỉnh lịch sử Henry Hub tháng 01/2026 (30,72 USD/MMBtu) được bảo toàn nguyên vẹn; lỗ hổng dữ liệu 41 ngày trên FRED vào tháng 03/2004 được phát hiện và khắc phục minh bạch. Đặc biệt, hệ thống áp dụng cơ chế căn chỉnh thời điểm công bố (PIT) nghiêm ngặt bằng cách dịch trễ +1 tháng cho các biến vĩ mô, thời tiết và khí Châu Âu, cùng +3 tháng cho tổng sản phẩm quốc nội (GDP) nhằm triệt tiêu hoàn toàn rò rỉ tương lai.
+Trên kiểm định cuốn chiếu mở rộng *179 tháng ngoài mẫu* (2012–2026), chúng tôi đối sánh bốn trường phái — thống kê (`SARIMAX`, `GARCH(1,1)-t`), tuyến tính điều chuẩn (`ElasticNet`, `Huber`, `Ridge`), cây quyết định (`Random Forest`, `LightGBM`, `XGBoost`) và học sâu (`GRU` thuần `NumPy` kiểm chứng đạo hàm BPTT $1,40 times 10^(-9)$) — kết hợp hiệu chuẩn bất định bằng hồi quy phân vị bảo giác trực tuyến (CQR) trước hai mốc `no_change` và hợp đồng tương lai `NG=F`.
 
-Trên khung kiểm định cuốn chiếu mở rộng gồm *179 tháng ngoài mẫu* (01/2012–11/2026), nhóm đánh giá bốn họ phương pháp khác nhau — kinh tế lượng thống kê (`SARIMAX(1,0,0)`, `GARCH(1,1)-t`), tuyến tính bền vững điều chuẩn (`ElasticNet`, `Huber`, `Ridge`), học máy cây quyết định (`Random Forest`, `LightGBM`, `XGBoost`) và học sâu chuỗi thời gian (`GRU` cài đặt thuần trên `NumPy` với bộ kiểm chứng đạo hàm số BPTT đạt sai số tương đối tối đa $1,40 times 10^(-9)$) — kết hợp hiệu chuẩn bất định bằng hồi quy phân vị bảo giác trực tuyến (CQR). Toàn bộ mô hình được đối chứng bằng kiểm định Diebold–Mariano hiệu chỉnh phương sai tự tương quan Newey–West và mẫu nhỏ Harvey–Leybourne–Newbold, khoảng tin cậy tự lấy mẫu theo khối 6 tháng ($B = 10.000$), kiểm định định hướng Pesaran–Timmermann và hiệu chỉnh đa kiểm định Holm–Bonferroni trước hai mốc cơ sở: mô hình giữ nguyên (`no_change`) và hợp đồng tương lai NYMEX (`NG=F`).
-
-Kết quả thực nghiệm khẳng định năm phát hiện khoa học trọng tâm: (1) chênh lệch giao ngay–tương lai (`futures_basis`) là tín hiệu nhân quả chi phối mạnh nhất ($r = +0,43$, kiểm định nhân quả Granger $p_("Holm") = 4,75 times 10^(-13)$); (2) trên giá giao ngay cuối tháng (EOM), các mô hình tuyến tính điều chuẩn vượt mốc giữ nguyên trên cả sai số tuyệt đối và sai số toàn phương (`ElasticNet` đạt MAE 0,435 USD/MMBtu so với 0,460 USD/MMBtu; `Huber` đạt RMSE thấp nhất 0,692 USD/MMBtu, giảm 8,8%; `XGBoost` đạt độ chính xác định hướng 60,23% với $p = 0,0029$), trong khi `NG=F` (MAE 0,423 USD/MMBtu) xác nhận tính hiệu quả bán mạnh của thị trường hàng hóa kỳ hạn; (3) trên biến mục tiêu giá trung bình tháng phục vụ hợp đồng mua sắm doanh nghiệp, `Huber` giảm 27,3% MAE (0,293 so với 0,403 USD/MMBtu, DM $p = 7,89 times 10^(-5)$, định hướng 75,42%), vượt cả hợp đồng tương lai và giảm tích lũy 19,71 triệu USD sai số dự toán cho một đơn vị tiêu thụ 1 triệu MMBtu/tháng; (4) hồi quy phân vị bảo giác CQR đạt độ phủ thực nghiệm 78,8% (so với mục tiêu 80% và 66,5% của mô hình chưa hiệu chuẩn) cùng tổn thất Pinball thấp nhất 0,1494; và (5) thử nghiệm đối chứng chứng minh việc bỏ dịch trễ công bố PIT tạo ra cải thiện ảo +0,018 USD/MMBtu. Toàn bộ hệ thống được đóng gói kèm bảng điều khiển tương tác 4 thẻ bằng `Streamlit` và vượt qua 44/44 ca kiểm thử tự động `Pytest`.
-]
+Kết quả khẳng định bốn phát hiện chính: (1) chênh lệch `futures_basis` là tín hiệu nhân quả chi phối mạnh nhất ($r = +0,43$, Granger $p_("Holm") = 4,75 times 10^(-13)$); (2) trên giá giao ngay EOM, `ElasticNet` (MAE 0,435 vs. 0,460 USD), `Huber` (RMSE thấp nhất 0,692 USD, -8,8%) và `XGBoost` (định hướng 60,2%, $p = 0,0029$) vượt mốc giữ nguyên, trong khi `NG=F` (0,423 USD) xác nhận hiệu quả thị trường; (3) trên giá trung bình tháng phục vụ hợp đồng doanh nghiệp, `Huber` giảm 27,3% MAE (0,293 vs. 0,403 USD, DM $p = 7,89 times 10^(-5)$, định hướng 75,4%), vượt cả `NG=F` và giảm tích lũy 19,71 triệu USD sai số dự toán; và (4) CQR đạt độ phủ 78,8% (Pinball 0,1494), trong khi bỏ dịch trễ PIT tạo cải thiện ảo +0,018 USD/MMBtu. Hệ thống đi kèm ứng dụng `Streamlit` 4 thẻ và đạt 44/44 ca kiểm thử `Pytest`.
 
 #front-heading("Mục lục")
 #outline(title: none, depth: 3, indent: 1.4em)
@@ -201,10 +196,10 @@ Trong những năm gần đây, nhiều nghiên cứu áp dụng học máy phi 
     columns: (24%, 13%, 43%, 20%),
     align: (left, center, left, left),
     [*Thành viên*], [*MSSV*], [*Hạng mục phụ trách chính*], [*Sản phẩm đầu ra*],
-    [Lê Hoàng Ánh Nguyệt], [2023xxxx], [Tích hợp API FRED, Yahoo Finance, NOAA NCEI; sinh `manifest.json` và đối chiếu chéo đa nguồn; viết Chương 1–2], [`src/collect.py`, `data/raw/manifest.json`],
+    [Lê Hoàng Ánh Nguyệt], [20236050], [Tích hợp API FRED, Yahoo Finance, NOAA NCEI; sinh `manifest.json` và đối chiếu chéo đa nguồn; viết Chương 1–2], [`src/collect.py`, `data/raw/manifest.json`],
     [Lê Ngọc Mai], [20236043], [Thiết kế bộ luật kiểm toán dữ liệu, dịch trễ PIT, xử lý lỗ hổng 2004; phân tích EDA kinh tế lượng; viết bộ kiểm thử `Pytest`; viết Chương 4 & 6], [`src/clean.py`, `src/eda.py`, `tests/`],
-    [Hoàng Khánh Trình], [2023xxxx], [Kỹ nghệ 41 đặc trưng nhân quả; cài đặt 4 họ mô hình, `NumPy GRU` (BPTT), CQR, SHAP, kiểm định DM/PT/Holm và phân tích sâu; viết Chương 3 & 5], [`src/features.py`, `src/gru_numpy.py`, `src/model.py`, `src/deep_analysis.py`],
-    [Lê Hoàng Phương Linh], [2023xxxx], [Thiết kế chuẩn biểu đồ vector `SVG`, xây dựng bảng điều khiển `Streamlit` 4 thẻ + kịch bản *What-If*, mô phỏng kinh tế và biên tập báo cáo song ngữ `Typst`], [`src/plot_style.py`, `app.py`, `src/extra_figures.py`, `main_vi.typ`, `main.typ`],
+    [Hoàng Khánh Trình], [20236056], [Kỹ nghệ 41 đặc trưng nhân quả; cài đặt 4 họ mô hình, `NumPy GRU` (BPTT), CQR, SHAP, kiểm định DM/PT/Holm và phân tích sâu; viết Chương 3 & 5], [`src/features.py`, `src/gru_numpy.py`, `src/model.py`, `src/deep_analysis.py`],
+    [Lê Hoàng Phương Linh], [20236037], [Thiết kế chuẩn biểu đồ vector `SVG`, xây dựng bảng điều khiển `Streamlit` 4 thẻ + kịch bản *What-If*, mô phỏng kinh tế và biên tập báo cáo song ngữ `Typst`], [`src/plot_style.py`, `app.py`, `src/extra_figures.py`, `main_vi.typ`, `main.typ`],
   ),
 ) <tbl-work>
 
