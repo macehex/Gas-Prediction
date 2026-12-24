@@ -58,8 +58,8 @@ Finally, we appreciate the disciplined collaboration and peer code reviews among
 #front-heading("Abstract")
 
 #[
-#set text(size: 10.4pt)
-#set par(leading: 0.66em, spacing: 0.78em)
+#set text(size: 10.8pt)
+#set par(leading: 0.72em, spacing: 0.9em)
 
 The Henry Hub natural gas spot price in Louisiana serves as the primary pricing benchmark for North American power generation, industrial feedstock, liquefied natural gas (LNG) exports, and global energy inflation. Yet forecasting Henry Hub prices remains notoriously challenging due to extreme heavy tails (daily percentage return excess kurtosis of 454.67), intense volatility clustering (ARCH-LM test $p = 1.95 times 10^(-267)$), seasonal storage regimes, and recurring weather or geopolitical shocks.
 
@@ -68,16 +68,6 @@ This project builds a 100% reproducible, keyless end-to-end data science system 
 Across a 179-month expanding-window walk-forward evaluation (January 2012–November 2026), we benchmark four distinct modeling paradigms — statistical econometrics (`SARIMAX(1,0,0)`, `GARCH(1,1)-t`), regularized robust linear models (`ElasticNet`, `Huber`, `Ridge`), tree ensembles (`Random Forest`, `LightGBM`, `XGBoost`), and sequence deep learning (a pure-`NumPy` `GRU` with analytic BPTT verified against numerical finite differences to a maximum relative error of $1.40 times 10^(-9)$) — alongside online conformalized quantile regression (CQR). All models are evaluated against two baselines (`no_change` and NYMEX futures `NG=F`) using Newey–West HAC Diebold–Mariano tests with Harvey–Leybourne–Newbold small-sample correction, 6-month moving block bootstrap confidence intervals ($B = 10,000$), Pesaran–Timmermann directional tests, and Holm–Bonferroni multiple-testing control.
 
 Five empirical findings stand out: (1) the spot–futures log basis (`futures_basis`) is the single dominant causal predictor ($r = +0.43$, Holm-adjusted Granger $p_("Holm") = 4.75 times 10^(-13)$); (2) on end-of-month (EOM) spot prices, regularized linear models beat `no_change` on both MAE and RMSE (`ElasticNet` \$0.435 vs. \$0.460/MMBtu; `Huber` achieves the lowest RMSE of any method at \$0.692 vs. \$0.759/MMBtu, -8.8%; `XGBoost` reaches 60.23% directional accuracy, $p = 0.0029$), while `NG=F` (\$0.423/MMBtu) confirms semi-strong market efficiency; (3) on the enterprise monthly-mean settlement target, `Huber` cuts MAE by 27.3% (\$0.293 vs. \$0.403/MMBtu, DM $p = 7.89 times 10^(-5)$, directional accuracy 75.42%), outperforming futures and saving \$19.71 million in cumulative budget forecast error for a 1 million MMBtu/month utility; (4) online CQR restores 80% interval coverage from 66.5% (uncalibrated `LightGBM`) to 78.8% with the lowest Pinball loss (0.1494); and (5) an unshifted ablation proves that omitting PIT lags creates a phantom +\$0.018/MMBtu accuracy gain. The entire system ships with a 4-tab interactive `Streamlit` dashboard and passes 44/44 automated `Pytest` verification tests.
-
-#v(0.35cm)
-#grid(
-  columns: (1fr, 1fr, 1fr, 1fr),
-  column-gutter: 7pt,
-  kpi-box("370,660 rows", "30 series via 3 keyless APIs"),
-  kpi-box("179 months", "Walk-forward backtest (2012–2026)"),
-  kpi-box("-27.3% MAE", "Huber on monthly-mean contracts"),
-  kpi-box("44/44 passed", "Pytest QA & BPTT 1.4e-9"),
-)
 ]
 
 #front-heading("Table of contents")

@@ -58,8 +58,8 @@ Cuối cùng, nhóm trân trọng sự phối hợp nghiêm túc, tinh thần ph
 #front-heading("Tóm tắt nội dung đồ án")
 
 #[
-#set text(size: 10.4pt)
-#set par(leading: 0.66em, spacing: 0.78em)
+#set text(size: 10.8pt)
+#set par(leading: 0.72em, spacing: 0.9em)
 
 Giá giao ngay khí đốt tự nhiên chuẩn Hoa Kỳ tại trung tâm giao nhận Henry Hub (Louisiana) giữ vai trò tham chiếu cốt lõi cho thị trường điện năng, sản xuất công nghiệp, xuất khẩu khí tự nhiên hóa lỏng (LNG) và lạm phát năng lượng toàn cầu. Tuy nhiên, chuỗi giá này đặc biệt khó dự báo do sở hữu đuôi phân phối cực dày (độ nhọn dư của lợi suất phần trăm ngày đạt 454,67), hiện tượng cụm biến động mạnh (kiểm định ARCH-LM đạt $p = 1,95 times 10^(-267)$), cấu trúc mùa vụ theo chu kỳ bơm – rút kho và sự xuất hiện lặp lại của các cú sốc thời tiết cực đoan hay địa chính trị.
 
@@ -68,16 +68,6 @@ Giá giao ngay khí đốt tự nhiên chuẩn Hoa Kỳ tại trung tâm giao nh
 Trên khung kiểm định cuốn chiếu mở rộng gồm *179 tháng ngoài mẫu* (01/2012–11/2026), nhóm đánh giá bốn họ phương pháp khác nhau — kinh tế lượng thống kê (`SARIMAX(1,0,0)`, `GARCH(1,1)-t`), tuyến tính bền vững điều chuẩn (`ElasticNet`, `Huber`, `Ridge`), học máy cây quyết định (`Random Forest`, `LightGBM`, `XGBoost`) và học sâu chuỗi thời gian (`GRU` cài đặt thuần trên `NumPy` với bộ kiểm chứng đạo hàm số BPTT đạt sai số tương đối tối đa $1,40 times 10^(-9)$) — kết hợp hiệu chuẩn bất định bằng hồi quy phân vị bảo giác trực tuyến (CQR). Toàn bộ mô hình được đối chứng bằng kiểm định Diebold–Mariano hiệu chỉnh phương sai tự tương quan Newey–West và mẫu nhỏ Harvey–Leybourne–Newbold, khoảng tin cậy tự lấy mẫu theo khối 6 tháng ($B = 10.000$), kiểm định định hướng Pesaran–Timmermann và hiệu chỉnh đa kiểm định Holm–Bonferroni trước hai mốc cơ sở: mô hình giữ nguyên (`no_change`) và hợp đồng tương lai NYMEX (`NG=F`).
 
 Kết quả thực nghiệm khẳng định năm phát hiện khoa học trọng tâm: (1) chênh lệch giao ngay–tương lai (`futures_basis`) là tín hiệu nhân quả chi phối mạnh nhất ($r = +0,43$, kiểm định nhân quả Granger $p_("Holm") = 4,75 times 10^(-13)$); (2) trên giá giao ngay cuối tháng (EOM), các mô hình tuyến tính điều chuẩn vượt mốc giữ nguyên trên cả sai số tuyệt đối và sai số toàn phương (`ElasticNet` đạt MAE 0,435 USD/MMBtu so với 0,460 USD/MMBtu; `Huber` đạt RMSE thấp nhất 0,692 USD/MMBtu, giảm 8,8%; `XGBoost` đạt độ chính xác định hướng 60,23% với $p = 0,0029$), trong khi `NG=F` (MAE 0,423 USD/MMBtu) xác nhận tính hiệu quả bán mạnh của thị trường hàng hóa kỳ hạn; (3) trên biến mục tiêu giá trung bình tháng phục vụ hợp đồng mua sắm doanh nghiệp, `Huber` giảm 27,3% MAE (0,293 so với 0,403 USD/MMBtu, DM $p = 7,89 times 10^(-5)$, định hướng 75,42%), vượt cả hợp đồng tương lai và giảm tích lũy 19,71 triệu USD sai số dự toán cho một đơn vị tiêu thụ 1 triệu MMBtu/tháng; (4) hồi quy phân vị bảo giác CQR đạt độ phủ thực nghiệm 78,8% (so với mục tiêu 80% và 66,5% của mô hình chưa hiệu chuẩn) cùng tổn thất Pinball thấp nhất 0,1494; và (5) thử nghiệm đối chứng chứng minh việc bỏ dịch trễ công bố PIT tạo ra cải thiện ảo +0,018 USD/MMBtu. Toàn bộ hệ thống được đóng gói kèm bảng điều khiển tương tác 4 thẻ bằng `Streamlit` và vượt qua 44/44 ca kiểm thử tự động `Pytest`.
-
-#v(0.35cm)
-#grid(
-  columns: (1fr, 1fr, 1fr, 1fr),
-  column-gutter: 7pt,
-  kpi-box("370.660 dòng", "30 chuỗi từ 3 API không khóa"),
-  kpi-box("179 tháng", "Kiểm định cuốn chiếu (2012–2026)"),
-  kpi-box("-27,3% MAE", "Huber trên giá trung bình tháng"),
-  kpi-box("44/44 đạt", "Kiểm thử Pytest & BPTT 1,4e-9"),
-)
 ]
 
 #front-heading("Mục lục")
