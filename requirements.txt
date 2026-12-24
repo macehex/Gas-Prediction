@@ -3,4 +3,17 @@ numpy
 requests
 yfinance
 matplotlib
+seaborn
+scipy
+statsmodels
+arch
 scikit-learn
+lightgbm
+xgboost
+shap
+streamlit
+plotly
+pytest
+xlrd
+openpyxl
+psutil

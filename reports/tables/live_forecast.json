@@ -1,0 +1,14 @@
+{
+  "as_of_month": "2026-11-30",
+  "forecast_target_month": "2026-12-31",
+  "current_spot_usd": 3.1,
+  "current_futures_usd": 3.382999897003174,
+  "futures_basis_log": 0.08736074786205912,
+  "huber_forecast_usd": 3.2028783203915046,
+  "huber_forecast_logret": 0.032647769151589186,
+  "quantile_p50_usd": 3.238634390489331,
+  "conformal_p10_usd": 2.1344605555426237,
+  "conformal_p90_usd": 4.228701285445655,
+  "garch_next_vol_pct": 20.643998049173206,
+  "best_model_backtest": "elastic_net"
+}

@@ -1,3 +1,5 @@
-a,b,shared_days,median_diff_pct,p99_diff_pct,days_over_10pct,correlation
-fred gas,yahoo gas_futures,5364,2.58016884248367,35.03173284132417,587,0.9450593929937026
-fred wti,yahoo wti_futures,6230,0.12134539309278207,4.456879803513352,10,0.9995433352037583
+a,b,freq,shared_obs,median_diff_pct,p99_diff_pct,obs_over_10pct,correlation
+fred gas,yahoo gas_futures,daily,5364,2.58016884248367,35.03173284132417,587,0.9450593929937026
+fred wti,yahoo wti_futures,daily,6230,0.12134539309278207,4.456879803513352,10,0.9995433352037583
+fred vix,yahoo vix_yahoo,daily,9311,2.029865552068319e-06,5.243570404404193e-06,1,0.9999923763842319
+fred gas (daily->monthly mean),fred gas_monthly_ref (MHHNGSP),monthly,358,0.1134577584176168,7.830816855798143,2,0.9976911154353624

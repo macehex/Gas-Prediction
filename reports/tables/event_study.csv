@@ -1,0 +1,10 @@
+month,event,peak_spot_usd,max_daily_move_pct,monthly_eom_chg_pct,primary_driver
+2003-02,Feb 2003 Northeast Arctic Freeze,18.48,96.39344262295084,65.03816793893131,Extreme cold + low storage inventories
+2005-09,Sep 2005 Hurricanes Katrina & Rita,14.84,18.93244370308591,48.995983935742956,Gulf of Mexico offshore gas production shut-ins
+2008-06,Mid-2008 Commodity Supercycle Peak,13.19,3.9830508474576254,15.398075240594933,Global oil surge ($145 WTI) & pre-GFC demand
+2014-02,Winter 2014 Polar Vortex,8.15,40.484429065743925,-4.761904761904767,Severe US cold wave draining underground storage
+2020-04,Apr 2020 COVID-19 Oil Crash,1.92,11.585365853658548,-4.678362573099415,Lockdown demand collapse; WTI hits -$36.98/bbl
+2021-02,Feb 2021 Winter Storm Uri (Texas),23.86,110.77738515901059,-0.7462686567164201,Freeze-offs & power grid crisis; Henry Hub $23.86
+2022-08,2022 Russia-Ukraine Energy Crisis,9.85,8.5241730279898,7.2028811524609715,EU TTF surges to $70/MMBtu; US LNG export pull
+2024-01,Jan 2024 Arctic Blast,13.2,319.0476190476191,-15.116279069767447,Single-day +319% spot spike to $13.20 then -75%
+2026-01,Jan 2026 Extreme Winter Spike,30.72,264.84560570071255,79.5,Henry Hub hits all-time daily high $30.72/MMBtu

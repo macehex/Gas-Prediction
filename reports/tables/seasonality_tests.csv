@@ -1,0 +1,5 @@
+test,statistic,p_value,detail
+"Kruskal-Wallis (12 months, Monthly Log-Return)",17.900825960767666,0.08391051317252,"Max median: Nov (5.13%), Min median: Jan (-8.64%)"
+"Kruskal-Wallis (12 months, Intra-Month Volatility)",44.52104291542241,5.889303194250527e-06,Tests seasonal volatility regimes across calendar months
+"Mann-Whitney U (Withdrawal vs Injection, Log-Return)",13804.0,0.07188965970893894,Withdrawal median=-3.07% vs Injection=1.23%
+"Mann-Whitney U (Withdrawal vs Injection, Daily Volatility)",20064.0,1.0529963474616534e-06,Withdrawal median=4.74% vs Injection=3.85%
